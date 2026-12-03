@@ -64,16 +64,16 @@
   var LINKS = {
     notes: {
       full: "https://p.ecpay.com.tw/32C1055",
-      sale: "https://p.ecpay.com.tw/29430E5"
+      sale: "https://p.ecpay.com.tw/FFFF0C7"
     },
     coaching: {
       full: "https://p.ecpay.com.tw/34B3D2C",
-      sale: "https://p.ecpay.com.tw/4C820CF"
+      sale: "https://p.ecpay.com.tw/74DB8C6"
     }
   };
   var PRICES = {
-    notes: { full: "NT$4,800", sale: "NT$4,320" },
-    coaching: { full: "NT$9,800", sale: "NT$8,820" }
+    notes: { full: "NT$4,800", sale: "NT$4,560" },
+    coaching: { full: "NT$9,800", sale: "NT$9,310" }
   };
 
   var input = document.getElementById("discount-code");
