@@ -84,7 +84,7 @@
       position: relative; z-index: 1;
       width: min(100%, 600px);
       margin: 0 auto;
-      padding: max(2.6rem, env(safe-area-inset-top)) 1.15rem calc(2.2rem + env(safe-area-inset-bottom));
+      padding: max(2.2rem, env(safe-area-inset-top)) 15px calc(2rem + env(safe-area-inset-bottom));
       display: flex; flex-direction: column; align-items: center;
       text-align: center;
     }
@@ -93,25 +93,25 @@
     .profile { display: flex; flex-direction: column; align-items: center; }
     .avatar {
       position: relative;
-      width: 104px; height: 104px;
+      width: 95px; height: 95px;
       border-radius: 50%;
-      padding: 3px;
+      padding: 2.5px;
       background: linear-gradient(140deg, var(--blue) 0%, #5cc4f5 45%, var(--orange) 100%);
       box-shadow: 0 0 0 6px rgba(2, 151, 222, 0.10), 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 60px rgba(2, 151, 222, 0.22);
     }
     .avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #0b1016; }
     .handle {
-      margin: 1.05rem 0 0;
+      margin: 0.9rem 0 0;
       font-family: var(--font-serif);
-      font-size: 1.55rem;
+      font-size: 1.375rem;
       font-weight: 700;
       letter-spacing: 0.02em;
       line-height: 1.2;
     }
     .bio {
-      margin: 0.6rem 0 0;
+      margin: 0.5rem 0 0;
       max-width: 24em;
-      font-size: 0.98rem;
+      font-size: 0.9375rem;
       line-height: 1.6;
       color: var(--ink-soft);
       letter-spacing: 0.01em;
@@ -119,52 +119,49 @@
 
     .socials {
       display: flex; justify-content: center; align-items: center;
-      gap: 0.55rem;
-      margin: 1.15rem 0 0;
+      gap: 10px;
+      margin: 1rem 0 0;
       padding: 0;
       list-style: none;
     }
     .socials a {
       display: grid; place-items: center;
-      width: 44px; height: 44px;
+      width: 38px; height: 40px;
       border-radius: 50%;
-      color: rgba(244, 241, 234, 0.92);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
+      color: #fff;
+      background: transparent;
+      border: 0;
       transition: transform 0.25s var(--ease), background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
     }
     .socials a:hover, .socials a:focus-visible {
       transform: translateY(-2px);
       color: #fff;
-      background: rgba(2, 151, 222, 0.22);
-      border-color: rgba(2, 151, 222, 0.65);
+      color: #5cc4f5;
     }
-    .socials svg { display: block; width: 21px; height: 21px; }
+    .socials svg { display: block; width: 27px; height: 27px; }
 
     /* Links */
     .links {
       width: 100%;
-      margin: 1.9rem 0 0;
+      margin: 1.5rem 0 0;
       padding: 0;
       list-style: none;
       display: flex; flex-direction: column;
-      gap: 0.9rem;
+      gap: 15px;
     }
     .link {
       position: relative;
       display: grid;
       grid-template-columns: 56px 1fr 56px;
       align-items: center;
-      min-height: 76px;
-      padding: 9px;
+      min-height: 64px;
+      padding: 7px 0 7px 9px;
       border-radius: 999px;
       text-decoration: none;
       color: var(--cream);
       background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.035) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
@@ -189,7 +186,7 @@
     .link:focus-visible, .socials a:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
 
     .thumb {
-      width: 56px; height: 56px;
+      width: 48px; height: 48px;
       border-radius: 50%;
       overflow: hidden;
       background: #fff;
@@ -197,10 +194,10 @@
     }
     .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .label {
-      padding: 0 0.35rem;
-      font-size: 1rem;
-      font-weight: 500;
-      line-height: 1.45;
+      padding: 0 0.25rem;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      line-height: 1.4;
       letter-spacing: 0.02em;
       text-align: center;
       text-wrap: balance;
@@ -209,13 +206,13 @@
     .go {
       justify-self: center;
       display: grid; place-items: center;
-      width: 34px; height: 34px;
+      width: 28px; height: 28px;
       border-radius: 50%;
-      color: rgba(244, 241, 234, 0.75);
+      color: rgba(244, 241, 234, 0.9);
       transition: color 0.25s var(--ease), transform 0.25s var(--ease), background 0.25s var(--ease);
     }
-    .go svg { width: 18px; height: 18px; display: block; }
-    .link:hover .go, .link:focus-visible .go { color: #fff; transform: translateX(3px); }
+    .go svg { width: 22px; height: 22px; display: block; }
+    .link:hover .go, .link:focus-visible .go { color: #fff; }
 
     /* Featured: 購買RN筆記 */
     .link-featured {
@@ -242,17 +239,14 @@
       @keyframes rise { to { opacity: 1; transform: none; } }
     }
 
-    @media (max-width: 380px) {
-      .link { grid-template-columns: 50px 1fr 40px; min-height: 70px; padding: 8px; }
-      .thumb { width: 50px; height: 50px; }
-      .label { font-size: 0.94rem; }
-      .socials { gap: 0.4rem; }
+    @media (max-width: 359px) {
+      .label { font-size: 0.875rem; }
     }
     @media (min-width: 768px) {
       .page { padding-top: 4rem; }
-      .avatar { width: 116px; height: 116px; }
-      .handle { font-size: 1.75rem; }
-      .label { font-size: 1.06rem; }
+      .avatar { width: 104px; height: 104px; }
+      .handle { font-size: 1.5rem; }
+      .label { font-size: 1rem; }
     }
   </style>
 </head>
@@ -286,35 +280,35 @@
         <a data-key="store" class="link" href="https://myship.7-11.com.tw/general/detail/GM2507282231592#" target="_blank" rel="noopener noreferrer">
           <span class="thumb"><img src="img/thumb-clipboard.webp" width="240" height="240" alt="" loading="lazy"></span>
           <span class="label">透明工作板夾網路賣場(弘光摩爾書局有現貨）</span>
-          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>
         </a>
       </li>
       <li class="rise" style="--d:.16s">
         <a data-key="notes" class="link link-featured" href="https://lin.ee/oadImKJ" target="_blank" rel="noopener noreferrer">
           <span class="thumb"><img src="img/thumb-notes.webp" width="240" height="240" alt="" loading="lazy"></span>
           <span class="label">購買RN筆記</span>
-          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>
         </a>
       </li>
       <li class="rise" style="--d:.24s">
         <a data-key="guide" class="link" href="https://shiftnotes.github.io/articles/">
           <span class="thumb"><img src="img/thumb-guide.webp" width="240" height="240" alt="" loading="lazy"></span>
           <span class="label">RN考試報名教學</span>
-          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>
         </a>
       </li>
       <li class="rise" style="--d:.32s">
         <a data-key="archer" class="link" href="https://nurses.archerreview.com/nclex-rn/sure-pass?ref=mmi0ogm" target="_blank" rel="noopener noreferrer">
           <span class="thumb"><img src="img/thumb-archer.webp" width="240" height="240" alt="" loading="lazy"></span>
           <span class="label">Archer題庫折扣碼<br>PASSWITHYUNFONG</span>
-          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>
         </a>
       </li>
       <li class="rise" style="--d:.40s">
         <a data-key="linegroup" class="link" href="https://line.me/ti/g2/hNQWL2ddifrgltI7BvYZq0p9jRc4TevO9w2FDg?utm_source=invitation&amp;utm_medium=link_copy&amp;utm_campaign=default" target="_blank" rel="noopener noreferrer">
           <span class="thumb"><img src="img/thumb-linegroup.webp" width="240" height="240" alt="" loading="lazy"></span>
           <span class="label">我與薇布的RN-line群（Uworld開團中！）</span>
-          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 5.5 15.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>
         </a>
       </li>
     </ul>
