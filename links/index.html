@@ -79,6 +79,24 @@
       background: radial-gradient(circle, rgba(252, 115, 77, 0.16) 0%, rgba(252, 115, 77, 0.05) 38%, transparent 68%);
     }
     .sky-noise { position: absolute; inset: 0; background: url("../assets/noise.png") repeat; opacity: 0.05; }
+    .sky-rays {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(168deg, rgba(150, 220, 255, 0.10) 0%, rgba(150, 220, 255, 0.03) 26%, transparent 48%),
+        linear-gradient(192deg, rgba(92, 196, 245, 0.09) 0%, rgba(92, 196, 245, 0.025) 22%, transparent 44%);
+      background-size: 140% 100%, 160% 100%;
+      background-position: 20% 0, 70% 0;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 62%);
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 62%);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sky-rays { animation: rays 18s ease-in-out infinite alternate; }
+      @keyframes rays {
+        from { background-position: 12% 0, 78% 0; opacity: 0.8; }
+        to   { background-position: 34% 0, 58% 0; opacity: 1; }
+      }
+    }
+    .sky-bubbles { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
     .page {
       position: relative; z-index: 1;
@@ -256,6 +274,8 @@
     <div class="sky-stars"></div>
     <div class="sky-warm"></div>
     <div class="sky-noise"></div>
+    <div class="sky-rays"></div>
+    <canvas class="sky-bubbles" id="bubbles"></canvas>
   </div>
 
   <main class="page">
@@ -333,6 +353,148 @@
     }
     document.addEventListener("click", tap);
     document.addEventListener("auxclick", tap);
+  })();
+  </script>
+  <script>
+  (function () {
+    var canvas = document.getElementById("bubbles");
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, dpr = 1;
+    var bubbles = [];
+    var raf = 0, last = 0, running = false;
+
+    // Pre-rendered bubble sprites: thin bright rim, transparent center, small highlight
+    function makeSprite(size, rim, tint) {
+      var c = document.createElement("canvas");
+      var pad = 4;
+      c.width = c.height = size + pad * 2;
+      var g = c.getContext("2d");
+      var cx = c.width / 2, cy = c.height / 2, r = size / 2;
+      // faint inner body, slightly brighter toward lower right (refraction)
+      var body = g.createRadialGradient(cx + r * 0.25, cy + r * 0.3, r * 0.1, cx, cy, r);
+      body.addColorStop(0, "rgba(255,255,255,0.02)");
+      body.addColorStop(0.7, tint.replace("A", "0.07"));
+      body.addColorStop(0.92, tint.replace("A", "0.24"));
+      body.addColorStop(1, tint.replace("A", "0.0"));
+      g.fillStyle = body;
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      // rim
+      var lw = Math.max(1.2, size * 0.05);
+      g.lineWidth = lw;
+      g.strokeStyle = rim;
+      g.beginPath(); g.arc(cx, cy, r - lw / 2, 0, Math.PI * 2); g.stroke();
+      // brighter rim arc on the lower-right edge
+      g.lineWidth = lw * 1.1;
+      g.strokeStyle = "rgba(255,255,255,0.8)";
+      g.beginPath(); g.arc(cx, cy, r - lw / 2, Math.PI * 0.08, Math.PI * 0.42); g.stroke();
+      // highlight spot upper-left
+      var hx = cx - r * 0.38, hy = cy - r * 0.4;
+      var hl = g.createRadialGradient(hx, hy, 0, hx, hy, r * 0.26);
+      hl.addColorStop(0, "rgba(255,255,255,0.95)");
+      hl.addColorStop(0.5, "rgba(255,255,255,0.25)");
+      hl.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = hl;
+      g.beginPath(); g.ellipse(hx, hy, r * 0.26, r * 0.17, -Math.PI / 4, 0, Math.PI * 2); g.fill();
+      return c;
+    }
+    var sprites = [];
+    function buildSprites() {
+      sprites = [
+        makeSprite(64, "rgba(230,247,255,0.8)", "rgba(140,215,255,A)"),
+        makeSprite(64, "rgba(130,210,250,0.78)", "rgba(2,151,222,A)"),
+        makeSprite(64, "rgba(200,238,255,0.7)", "rgba(92,196,245,A)")
+      ];
+    }
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function makeBubble(initial) {
+      var roll = Math.random();
+      var d;
+      if (roll < 0.6) d = rand(5, 12);          // small
+      else if (roll < 0.9) d = rand(12, 24);    // medium
+      else d = rand(26, 44);                     // a few larger
+      var speed = rand(14, 26) + d * 0.55;       // px per second, larger rise a bit faster
+      return {
+        x: rand(0, W),
+        y: initial ? rand(-20, H + 20) : H + d + rand(0, 60),
+        d: d,
+        speed: speed,
+        sway: rand(4, 14) * (d > 24 ? 0.7 : 1),
+        swayFreq: rand(0.25, 0.7),
+        phase: rand(0, Math.PI * 2),
+        alpha: d > 24 ? rand(0.6, 0.8) : rand(0.65, 1),
+        sprite: sprites[Math.floor(Math.random() * sprites.length)]
+      };
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = W < 600 ? 40 : 70;
+      if (bubbles.length !== count) {
+        bubbles = [];
+        for (var i = 0; i < count; i++) bubbles.push(makeBubble(true));
+      }
+      draw();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < bubbles.length; i++) {
+        var b = bubbles[i];
+        var x = b.x + Math.sin(b.phase) * b.sway;
+        var fadeTop = Math.min(1, Math.max(0, (b.y + b.d) / (H * 0.28)));
+        var a = b.alpha * fadeTop;
+        if (a <= 0.01) continue;
+        var s = b.sprite; // sprite has 4px padding on each side, content is 64px
+        var scale = b.d / 64;
+        var size = s.width * scale;
+        ctx.globalAlpha = a;
+        ctx.drawImage(s, x - size / 2, b.y - size / 2, size, size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function step(t) {
+      if (!running) return;
+      var dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016;
+      last = t;
+      for (var i = 0; i < bubbles.length; i++) {
+        var b = bubbles[i];
+        b.y -= b.speed * dt;
+        b.phase += b.swayFreq * dt * Math.PI * 2 * 0.5;
+        if (b.y < -b.d - 10) {
+          var nb = makeBubble(false);
+          bubbles[i] = nb;
+        }
+      }
+      draw();
+      raf = requestAnimationFrame(step);
+    }
+
+    function start() {
+      if (reduce || running || document.hidden) return;
+      running = true; last = 0;
+      raf = requestAnimationFrame(step);
+    }
+    function stop() {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    buildSprites();
+    resize();
+    var rt;
+    window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
+    start();
   })();
   </script>
 </body>
