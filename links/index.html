@@ -79,81 +79,17 @@
       background: radial-gradient(circle, rgba(252, 115, 77, 0.16) 0%, rgba(252, 115, 77, 0.05) 38%, transparent 68%);
     }
     .sky-noise { position: absolute; inset: 0; background: url("../assets/noise.png") repeat; opacity: 0.05; }
-    /* Underwater god rays: several soft beams fanning down from the top, transform/opacity only */
-    .sky-rays {
-      position: absolute; left: -20%; right: -20%; top: -4%;
-      height: 62%;
-      overflow: hidden;
+    /* Underwater sunlight: low-res canvas, surface caustics + soft volumetric shafts */
+    .sky-light {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      display: block;
       pointer-events: none;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.75) 35%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.75) 35%, transparent 100%);
+      mix-blend-mode: screen;
       opacity: 0;
-      transition: opacity 1.6s ease;
+      transition: opacity 2s ease;
     }
-    .fx-on .sky-rays { opacity: 1; }
-    .ray {
-      position: absolute; top: -12%;
-      height: 120%;
-      transform-origin: 50% 0;
-      background: linear-gradient(to bottom,
-        rgba(240, 250, 255, 0.42) 0%,
-        rgba(160, 224, 255, 0.24) 26%,
-        rgba(2, 151, 222, 0.10) 58%,
-        rgba(2, 151, 222, 0) 100%);
-      -webkit-mask-image:
-        linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 50%, rgba(0,0,0,0.55) 72%, transparent 100%),
-        linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-      -webkit-mask-composite: source-in;
-      mask-image:
-        linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 50%, rgba(0,0,0,0.55) 72%, transparent 100%),
-        linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-      mask-composite: intersect;
-      will-change: transform, opacity;
-    }
-    .r1 { left: 12%; width: 16%; transform: rotate(20deg); }
-    .r2 { left: 26%; width: 9%;  transform: rotate(11deg); }
-    .r3 { left: 38%; width: 18%; transform: rotate(4deg); }
-    .r4 { left: 52%; width: 10%; transform: rotate(-5deg); }
-    .r5 { left: 62%; width: 17%; transform: rotate(-12deg); }
-    .r6 { left: 78%; width: 9%;  transform: rotate(-21deg); }
-    .sky-caustic {
-      position: absolute; left: -10%; right: -10%; top: 0;
-      height: 16%;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 30% 60% at 20% 0%, rgba(220, 244, 255, 0.16), transparent 70%),
-        radial-gradient(ellipse 26% 55% at 55% 0%, rgba(120, 205, 250, 0.14), transparent 70%),
-        radial-gradient(ellipse 32% 60% at 85% 0%, rgba(220, 244, 255, 0.13), transparent 70%);
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-      will-change: transform, opacity;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .fx-on .ray { animation: ray-sway var(--dur, 14s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
-      .fx-on .r1 { --dur: 8s; --delay: -2s; }
-      .fx-on .r2 { --dur: 10s; --delay: -9s; }
-      .fx-on .r3 { --dur: 9s; --delay: -5s; }
-      .fx-on .r4 { --dur: 11s; --delay: -12s; }
-      .fx-on .r5 { --dur: 8.5s; --delay: -7s; }
-      .fx-on .r6 { --dur: 9.5s; --delay: -3s; }
-      @keyframes ray-sway {
-        0%   { transform: rotate(calc(var(--rot, 0deg) - 5deg)) translateX(-4%) scaleX(0.8); opacity: 0.45; }
-        50%  { opacity: 1; }
-        100% { transform: rotate(calc(var(--rot, 0deg) + 6deg)) translateX(5%) scaleX(1.25); opacity: 0.65; }
-      }
-      .fx-on .r1 { --rot: 20deg; }
-      .fx-on .r2 { --rot: 11deg; }
-      .fx-on .r3 { --rot: 3deg; }
-      .fx-on .r4 { --rot: -5deg; }
-      .fx-on .r5 { --rot: -12deg; }
-      .fx-on .r6 { --rot: -21deg; }
-      .fx-on .sky-caustic { animation: caustic 6s ease-in-out infinite alternate; }
-      @keyframes caustic {
-        from { transform: translateX(-4%) scaleX(1); opacity: 0.6; }
-        to   { transform: translateX(5%) scaleX(1.12); opacity: 1; }
-      }
-    }
-    .fx-paused .ray, .fx-paused .sky-caustic { animation-play-state: paused; }
+    .fx-on .sky-light { opacity: 1; }
 
     .sky-bubbles { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
@@ -333,15 +269,7 @@
     <div class="sky-stars"></div>
     <div class="sky-warm"></div>
     <div class="sky-noise"></div>
-    <div class="sky-rays">
-      <span class="ray r1"></span>
-      <span class="ray r2"></span>
-      <span class="ray r3"></span>
-      <span class="ray r4"></span>
-      <span class="ray r5"></span>
-      <span class="ray r6"></span>
-      <span class="sky-caustic"></span>
-    </div>
+    <canvas class="sky-light" id="light"></canvas>
     <canvas class="sky-bubbles" id="bubbles"></canvas>
   </div>
 
@@ -536,6 +464,7 @@
         }
       }
       draw();
+      renderLight(t);
       raf = requestAnimationFrame(step);
     }
 
@@ -550,12 +479,182 @@
       raf = 0;
     }
 
+    // ---------- Underwater sunlight layer (low resolution, ~24 fps) ----------
+    var light = document.getElementById("light");
+    var L = null;
+    if (light && light.getContext) {
+      L = (function () {
+        var lc = light.getContext("2d", { alpha: true });
+        var LW = 0, LH = 0, SS = 0.3;
+        var shaftsC = document.createElement("canvas"), sctx = shaftsC.getContext("2d"), simg = null;
+        var caustic = document.createElement("canvas"), cctx = caustic.getContext("2d"), cimg = null;
+        // deterministic pseudo-random so reduced-motion still looks composed
+        var seed = 11;
+        function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+        var shafts = [];
+        function buildShafts() {
+          shafts = [];
+          seed = 11;
+          // Lay out many shafts across the surface with jittered spacing; varied widths
+          var pos = -0.08;
+          while (pos < 1.12) {
+            var wide = rnd() < 0.22;
+            var w = wide ? 0.035 + rnd() * 0.03 : 0.009 + rnd() * 0.016;
+            shafts.push({
+              pos: pos,
+              w: w,
+              amp: wide ? 0.24 + rnd() * 0.16 : 0.34 + rnd() * 0.46,
+              drift: (rnd() - 0.5) * 0.012,
+              driftF: 0.03 + rnd() * 0.05,
+              shimF: 0.05 + rnd() * 0.09,
+              ph: rnd() * Math.PI * 2,
+              depth: 0.75 + rnd() * 0.35,
+              lf: 1.2 + rnd() * 2.2,
+              lph: rnd() * Math.PI * 2
+            });
+            pos += 0.014 + rnd() * 0.02;
+          }
+        }
+
+        function resize() {
+          LW = Math.max(60, Math.round(window.innerWidth * SS));
+          LH = Math.max(100, Math.round(window.innerHeight * SS));
+          light.width = LW; light.height = LH;
+          shaftsC.width = LW; shaftsC.height = LH;
+          simg = sctx.createImageData(LW, LH);
+          caustic.width = LW; caustic.height = Math.max(12, Math.round(LH * 0.13));
+          cimg = cctx.createImageData(caustic.width, caustic.height);
+          buildShafts();
+        }
+
+        // Volumetric shafts: sum of soft gaussian shafts, all slanting the same way
+        // (sun up and slightly to the right), fading with depth.
+        var SLANT = 0.24; // dx per dy, leaning left as they descend
+        function drawShafts(t) {
+          var d = simg.data, k = 0;
+          var n = shafts.length;
+          var cx = new Float32Array(n), inv2w2 = new Float32Array(n), amp = new Float32Array(n);
+          var order = [];
+          for (var i = 0; i < n; i++) {
+            var sh = shafts[i];
+            cx[i] = sh.pos + Math.sin(t * sh.driftF * Math.PI * 2 + sh.ph) * sh.drift;
+            inv2w2[i] = 1 / (2 * sh.w * sh.w);
+            amp[i] = sh.amp * (0.7 + 0.3 * Math.sin(t * sh.shimF * Math.PI * 2 + sh.ph * 1.3));
+            order.push(i);
+          }
+          order.sort(function (a, b) { return cx[a] - cx[b]; });
+          var cxS = new Float32Array(n), invS = new Float32Array(n), ampS = new Float32Array(n), shS = new Array(n);
+          for (var q = 0; q < n; q++) { var oi = order[q]; cxS[q] = cx[oi]; invS[q] = inv2w2[oi]; ampS[q] = amp[oi]; shS[q] = shafts[oi]; }
+          cx = cxS; inv2w2 = invS; amp = ampS;
+          var maxW = 0;
+          for (var m = 0; m < n; m++) maxW = Math.max(maxW, shafts[m].w);
+          var reach = maxW * 3.5 * 2.2;
+          var yMax = Math.min(LH, Math.ceil(LH * 0.72));
+          for (var y = 0; y < yMax; y++) {
+            var fy = y / LH;
+            var depth = Math.max(0, 1 - fy / 0.72);
+            depth = Math.pow(depth, 1.7);
+            var widen = 1 + fy * 1.1;                  // shafts broaden with depth
+            var shift = SLANT * fy;                    // slant
+            for (var x = 0; x < LW; x++) {
+              var u = x / LW + shift;
+              var sum = 0;
+              var j0 = 0;
+              while (j0 < n && cx[j0] < u - reach) j0++;
+              for (var j = j0; j < n; j++) {
+                if (cx[j] > u + reach) break;
+                var dx = (u - cx[j]) / widen;
+                var g2 = dx * dx * inv2w2[j];
+                if (g2 > 6) continue;
+                // slow variation along the shaft length -> broken, hazy shafts
+                var along = 0.65 + 0.35 * Math.sin(fy * shS[j].lf * Math.PI * 2 + shS[j].lph + t * 0.15);
+                sum += amp[j] * along * Math.exp(-g2);
+              }
+              var sideBias = 0.8 + 0.3 * (x / LW);
+              var inten = Math.min(1, sum) * depth * sideBias;
+              d[k] = 170 + 75 * inten;
+              d[k + 1] = 222 + 30 * inten;
+              d[k + 2] = 255;
+              d[k + 3] = Math.round(255 * Math.min(1, inten * 0.9));
+              k += 4;
+            }
+          }
+          if (yMax < LH) simg.data.fill(0, yMax * LW * 4);
+          sctx.putImageData(simg, 0, 0);
+          lc.save();
+          lc.filter = "blur(" + Math.max(0.8, LW * 0.006).toFixed(2) + "px)";
+          lc.drawImage(shaftsC, 0, 0);
+          lc.restore();
+        }
+
+        // Surface from below: rippling caustic web in the top band
+        function drawCaustics(t) {
+          var cw = caustic.width, ch = caustic.height, d = cimg.data, k = 0;
+          for (var y = 0; y < ch; y++) {
+            var vy = y / ch;
+            var fade = Math.pow(1 - vy, 1.5);
+            for (var x = 0; x < cw; x++) {
+              var px = x / cw * 13;
+              var py = vy * 4.5;
+              // domain warp
+              var wx = px + 0.9 * Math.sin(py * 1.3 + t * 0.21) + 0.5 * Math.sin(px * 0.7 - t * 0.17);
+              var wy = py + 0.7 * Math.sin(px * 1.1 - t * 0.19) + 0.4 * Math.sin(py * 0.9 + t * 0.13);
+              var n = Math.sin(wx * 1.0 + t * 0.25) + Math.sin(wy * 1.2 - t * 0.2)
+                    + Math.sin((wx + wy) * 0.8 + t * 0.11) + Math.sin((wx - wy) * 1.1 - t * 0.23);
+              n = n / 4;
+              var ridge = 1 - Math.abs(n);
+              ridge = Math.pow(ridge, 3);
+              var val = ridge * fade * 0.7;
+              d[k] = 210;
+              d[k + 1] = 240;
+              d[k + 2] = 255;
+              d[k + 3] = Math.round(255 * Math.min(1, val * 1.1));
+              k += 4;
+            }
+          }
+          cctx.putImageData(cimg, 0, 0);
+          lc.save();
+          lc.globalCompositeOperation = "lighter";
+          lc.drawImage(caustic, 0, 0);
+          lc.restore();
+        }
+
+        function drawSurfaceGlow() {
+          lc.save();
+          lc.globalCompositeOperation = "lighter";
+          var g = lc.createLinearGradient(0, 0, 0, LH * 0.16);
+          g.addColorStop(0, "rgba(60, 180, 235, 0.26)");
+          g.addColorStop(0.5, "rgba(2, 151, 222, 0.10)");
+          g.addColorStop(1, "rgba(2, 151, 222, 0)");
+          lc.fillStyle = g;
+          lc.fillRect(0, 0, LW, LH * 0.16);
+          lc.restore();
+        }
+
+        function render(t) {
+          lc.clearRect(0, 0, LW, LH);
+          drawSurfaceGlow();
+          drawShafts(t);
+          drawCaustics(t);
+        }
+        return { resize: resize, render: render };
+      })();
+    }
+    var lightLast = -1;
+    function renderLight(t, force) {
+      if (!L) return;
+      if (!force && t - lightLast < 42) return;
+      lightLast = t;
+      L.render(t / 1000);
+    }
+
     var sky = canvas.parentNode;
     var inited = false;
     function initFx() {
       if (inited) return;
       inited = true;
       sky.classList.add("fx-on");
+      if (L) { L.resize(); renderLight(0, true); }
       resize();
       start();
     }
@@ -564,7 +663,7 @@
       else setTimeout(initFx, 200);
     }
     var rt;
-    window.addEventListener("resize", function () { if (!inited) return; clearTimeout(rt); rt = setTimeout(resize, 150); });
+    window.addEventListener("resize", function () { if (!inited) return; clearTimeout(rt); rt = setTimeout(function () { resize(); if (L) { L.resize(); renderLight(performance.now(), true); } }, 150); });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { stop(); sky.classList.add("fx-paused"); }
       else { sky.classList.remove("fx-paused"); start(); }
