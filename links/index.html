@@ -79,23 +79,82 @@
       background: radial-gradient(circle, rgba(252, 115, 77, 0.16) 0%, rgba(252, 115, 77, 0.05) 38%, transparent 68%);
     }
     .sky-noise { position: absolute; inset: 0; background: url("../assets/noise.png") repeat; opacity: 0.05; }
+    /* Underwater god rays: several soft beams fanning down from the top, transform/opacity only */
     .sky-rays {
-      position: absolute; inset: 0;
+      position: absolute; left: -20%; right: -20%; top: -4%;
+      height: 62%;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.75) 35%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,0.75) 35%, transparent 100%);
+      opacity: 0;
+      transition: opacity 1.6s ease;
+    }
+    .fx-on .sky-rays { opacity: 1; }
+    .ray {
+      position: absolute; top: -12%;
+      height: 120%;
+      transform-origin: 50% 0;
+      background: linear-gradient(to bottom,
+        rgba(240, 250, 255, 0.42) 0%,
+        rgba(160, 224, 255, 0.24) 26%,
+        rgba(2, 151, 222, 0.10) 58%,
+        rgba(2, 151, 222, 0) 100%);
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 50%, rgba(0,0,0,0.55) 72%, transparent 100%),
+        linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 28%, #000 50%, rgba(0,0,0,0.55) 72%, transparent 100%),
+        linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+      mask-composite: intersect;
+      will-change: transform, opacity;
+    }
+    .r1 { left: 12%; width: 16%; transform: rotate(20deg); }
+    .r2 { left: 26%; width: 9%;  transform: rotate(11deg); }
+    .r3 { left: 38%; width: 18%; transform: rotate(4deg); }
+    .r4 { left: 52%; width: 10%; transform: rotate(-5deg); }
+    .r5 { left: 62%; width: 17%; transform: rotate(-12deg); }
+    .r6 { left: 78%; width: 9%;  transform: rotate(-21deg); }
+    .sky-caustic {
+      position: absolute; left: -10%; right: -10%; top: 0;
+      height: 16%;
+      pointer-events: none;
       background:
-        linear-gradient(168deg, rgba(150, 220, 255, 0.10) 0%, rgba(150, 220, 255, 0.03) 26%, transparent 48%),
-        linear-gradient(192deg, rgba(92, 196, 245, 0.09) 0%, rgba(92, 196, 245, 0.025) 22%, transparent 44%);
-      background-size: 140% 100%, 160% 100%;
-      background-position: 20% 0, 70% 0;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 62%);
-      mask-image: linear-gradient(to bottom, #000 0%, transparent 62%);
+        radial-gradient(ellipse 30% 60% at 20% 0%, rgba(220, 244, 255, 0.16), transparent 70%),
+        radial-gradient(ellipse 26% 55% at 55% 0%, rgba(120, 205, 250, 0.14), transparent 70%),
+        radial-gradient(ellipse 32% 60% at 85% 0%, rgba(220, 244, 255, 0.13), transparent 70%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+      will-change: transform, opacity;
     }
     @media (prefers-reduced-motion: no-preference) {
-      .sky-rays { animation: rays 18s ease-in-out infinite alternate; }
-      @keyframes rays {
-        from { background-position: 12% 0, 78% 0; opacity: 0.8; }
-        to   { background-position: 34% 0, 58% 0; opacity: 1; }
+      .fx-on .ray { animation: ray-sway var(--dur, 14s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+      .fx-on .r1 { --dur: 8s; --delay: -2s; }
+      .fx-on .r2 { --dur: 10s; --delay: -9s; }
+      .fx-on .r3 { --dur: 9s; --delay: -5s; }
+      .fx-on .r4 { --dur: 11s; --delay: -12s; }
+      .fx-on .r5 { --dur: 8.5s; --delay: -7s; }
+      .fx-on .r6 { --dur: 9.5s; --delay: -3s; }
+      @keyframes ray-sway {
+        0%   { transform: rotate(calc(var(--rot, 0deg) - 5deg)) translateX(-4%) scaleX(0.8); opacity: 0.45; }
+        50%  { opacity: 1; }
+        100% { transform: rotate(calc(var(--rot, 0deg) + 6deg)) translateX(5%) scaleX(1.25); opacity: 0.65; }
+      }
+      .fx-on .r1 { --rot: 20deg; }
+      .fx-on .r2 { --rot: 11deg; }
+      .fx-on .r3 { --rot: 3deg; }
+      .fx-on .r4 { --rot: -5deg; }
+      .fx-on .r5 { --rot: -12deg; }
+      .fx-on .r6 { --rot: -21deg; }
+      .fx-on .sky-caustic { animation: caustic 6s ease-in-out infinite alternate; }
+      @keyframes caustic {
+        from { transform: translateX(-4%) scaleX(1); opacity: 0.6; }
+        to   { transform: translateX(5%) scaleX(1.12); opacity: 1; }
       }
     }
+    .fx-paused .ray, .fx-paused .sky-caustic { animation-play-state: paused; }
+
     .sky-bubbles { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
     .page {
@@ -274,7 +333,15 @@
     <div class="sky-stars"></div>
     <div class="sky-warm"></div>
     <div class="sky-noise"></div>
-    <div class="sky-rays"></div>
+    <div class="sky-rays">
+      <span class="ray r1"></span>
+      <span class="ray r2"></span>
+      <span class="ray r3"></span>
+      <span class="ray r4"></span>
+      <span class="ray r5"></span>
+      <span class="ray r6"></span>
+      <span class="sky-caustic"></span>
+    </div>
     <canvas class="sky-bubbles" id="bubbles"></canvas>
   </div>
 
@@ -367,25 +434,19 @@
 
     function rand(a, b) { return a + Math.random() * (b - a); }
 
-    var largeLeft = 2; // at most two slightly larger (~18px) bubbles on screen
     function makeBubble(initial) {
       var roll = Math.random();
-      var d;
-      if (roll < 0.72) d = rand(3.5, 8);        // tiny to small
-      else if (roll < 0.95) d = rand(8, 14);    // a few medium
-      else if (largeLeft > 0) { d = rand(16, 18); largeLeft--; } // rare, slightly larger
-      else d = rand(7, 10);
+      var d = roll < 0.8 ? rand(1.5, 3.5) : rand(4, 7); // 80% pinpoint, 20% small
       var speed = rand(6, 11) + d * 0.35;       // px per second, slow
       return {
         x: rand(0, W),
         y: initial ? rand(-20, H + 20) : H + d + rand(0, 80),
         d: d,
-        large: d >= 16,
         speed: speed,
         sway: rand(1.5, 4),
         swayFreq: rand(0.12, 0.3),
         phase: rand(0, Math.PI * 2),
-        alpha: d < 8 ? rand(0.55, 0.75) : rand(0.45, 0.62),
+        alpha: d < 3.5 ? rand(0.6, 0.85) : rand(0.45, 0.65),
         tint: Math.floor(Math.random() * 3)
       };
     }
@@ -399,7 +460,6 @@
       var count = W < 600 ? 22 : 32;
       if (bubbles.length !== count) {
         bubbles = [];
-        largeLeft = 2;
         for (var i = 0; i < count; i++) bubbles.push(makeBubble(true));
       }
       draw();
@@ -410,30 +470,39 @@
       { rim: "120,205,250", body: "2,151,222" },
       { rim: "195,235,255", body: "92,196,245" }
     ];
-    // Drawn directly so even tiny bubbles keep a visible, soft rim (min ~0.7 CSS px)
+    // Tiny bubbles: soft bright dot with a faint glow, reads as a sparkling bubble
     function drawBubble(b, x, a) {
-      var r = b.d / 2;
       var t = tints[b.tint];
+      var r = b.d / 2;
       ctx.globalAlpha = a;
+      if (b.d < 4) {
+        var gr = Math.max(r * 2.2, 2.2);
+        var dot = ctx.createRadialGradient(x, b.y, 0, x, b.y, gr);
+        dot.addColorStop(0, "rgba(240,250,255,0.95)");
+        dot.addColorStop(0.3, "rgba(" + t.rim + ",0.55)");
+        dot.addColorStop(0.65, "rgba(" + t.body + ",0.14)");
+        dot.addColorStop(1, "rgba(" + t.body + ",0)");
+        ctx.fillStyle = dot;
+        ctx.beginPath(); ctx.arc(x, b.y, gr, 0, Math.PI * 2); ctx.fill();
+        return;
+      }
+      // small bubbles: clear center, soft thin rim, tiny highlight
       var body = ctx.createRadialGradient(x, b.y, 0, x, b.y, r);
       body.addColorStop(0, "rgba(" + t.body + ",0)");
       body.addColorStop(0.7, "rgba(" + t.body + ",0.04)");
       body.addColorStop(1, "rgba(" + t.body + ",0.14)");
       ctx.fillStyle = body;
       ctx.beginPath(); ctx.arc(x, b.y, r, 0, Math.PI * 2); ctx.fill();
-      var lw = Math.min(r * 0.9, Math.max(0.7, b.d * 0.09));
+      var lw = Math.min(r * 0.6, Math.max(0.6, b.d * 0.1));
       ctx.lineWidth = lw;
-      ctx.strokeStyle = "rgba(" + t.rim + ",0.7)";
+      ctx.strokeStyle = "rgba(" + t.rim + ",0.65)";
       ctx.beginPath(); ctx.arc(x, b.y, Math.max(0.3, r - lw / 2), 0, Math.PI * 2); ctx.stroke();
-      if (b.d >= 6) {
-        var hx = x - r * 0.36, hy = b.y - r * 0.38;
-        var hl = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.34);
-        hl.addColorStop(0, "rgba(255,255,255,0.6)");
-        hl.addColorStop(0.5, "rgba(255,255,255,0.15)");
-        hl.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = hl;
-        ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.34, r * 0.22, -Math.PI / 4, 0, Math.PI * 2); ctx.fill();
-      }
+      var hx = x - r * 0.36, hy = b.y - r * 0.38;
+      var hl = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.34);
+      hl.addColorStop(0, "rgba(255,255,255,0.55)");
+      hl.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = hl;
+      ctx.beginPath(); ctx.arc(hx, hy, r * 0.34, 0, Math.PI * 2); ctx.fill();
     }
 
     function draw() {
@@ -462,7 +531,6 @@
         b.y -= b.speed * dt;
         b.phase += b.swayFreq * dt * Math.PI * 2 * 0.5;
         if (b.y < -b.d - 10) {
-          if (b.large) largeLeft++;
           var nb = makeBubble(false);
           bubbles[i] = nb;
         }
@@ -482,11 +550,27 @@
       raf = 0;
     }
 
-    resize();
+    var sky = canvas.parentNode;
+    var inited = false;
+    function initFx() {
+      if (inited) return;
+      inited = true;
+      sky.classList.add("fx-on");
+      resize();
+      start();
+    }
+    function scheduleFx() {
+      if (window.requestIdleCallback) requestIdleCallback(initFx, { timeout: 1500 });
+      else setTimeout(initFx, 200);
+    }
     var rt;
-    window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
-    document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); else start(); });
-    start();
+    window.addEventListener("resize", function () { if (!inited) return; clearTimeout(rt); rt = setTimeout(resize, 150); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { stop(); sky.classList.add("fx-paused"); }
+      else { sky.classList.remove("fx-paused"); start(); }
+    });
+    if (document.readyState === "complete") scheduleFx();
+    else window.addEventListener("load", scheduleFx);
   })();
   </script>
 </body>
