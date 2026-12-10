@@ -499,20 +499,20 @@
           var pos = -0.08;
           while (pos < 1.12) {
             var wide = rnd() < 0.22;
-            var w = wide ? 0.035 + rnd() * 0.03 : 0.009 + rnd() * 0.016;
+            var w = wide ? 0.018 + rnd() * 0.015 : 0.0045 + rnd() * 0.008;
             shafts.push({
               pos: pos,
               w: w,
-              amp: wide ? 0.24 + rnd() * 0.16 : 0.34 + rnd() * 0.46,
+              amp: wide ? 0.12 + rnd() * 0.08 : 0.17 + rnd() * 0.23,
               drift: (rnd() - 0.5) * 0.012,
-              driftF: 0.03 + rnd() * 0.05,
-              shimF: 0.05 + rnd() * 0.09,
+              driftF: 0.010 + rnd() * 0.017,
+              shimF: 0.017 + rnd() * 0.03,
               ph: rnd() * Math.PI * 2,
               depth: 0.75 + rnd() * 0.35,
               lf: 1.2 + rnd() * 2.2,
               lph: rnd() * Math.PI * 2
             });
-            pos += 0.014 + rnd() * 0.02;
+            pos += 0.010 + rnd() * 0.014;
           }
         }
 
@@ -522,7 +522,7 @@
           light.width = LW; light.height = LH;
           shaftsC.width = LW; shaftsC.height = LH;
           simg = sctx.createImageData(LW, LH);
-          caustic.width = LW; caustic.height = Math.max(12, Math.round(LH * 0.13));
+          caustic.width = LW; caustic.height = Math.max(8, Math.round(LH * 0.085));
           cimg = cctx.createImageData(caustic.width, caustic.height);
           buildShafts();
         }
@@ -549,10 +549,10 @@
           var maxW = 0;
           for (var m = 0; m < n; m++) maxW = Math.max(maxW, shafts[m].w);
           var reach = maxW * 3.5 * 2.2;
-          var yMax = Math.min(LH, Math.ceil(LH * 0.72));
+          var yMax = Math.min(LH, Math.ceil(LH * 0.55));
           for (var y = 0; y < yMax; y++) {
             var fy = y / LH;
-            var depth = Math.max(0, 1 - fy / 0.72);
+            var depth = Math.max(0, 1 - fy / 0.55);
             depth = Math.pow(depth, 1.7);
             var widen = 1 + fy * 1.1;                  // shafts broaden with depth
             var shift = SLANT * fy;                    // slant
@@ -567,7 +567,7 @@
                 var g2 = dx * dx * inv2w2[j];
                 if (g2 > 6) continue;
                 // slow variation along the shaft length -> broken, hazy shafts
-                var along = 0.65 + 0.35 * Math.sin(fy * shS[j].lf * Math.PI * 2 + shS[j].lph + t * 0.15);
+                var along = 0.65 + 0.35 * Math.sin(fy * shS[j].lf * Math.PI * 2 + shS[j].lph + t * 0.05);
                 sum += amp[j] * along * Math.exp(-g2);
               }
               var sideBias = 0.8 + 0.3 * (x / LW);
@@ -597,14 +597,14 @@
               var px = x / cw * 13;
               var py = vy * 4.5;
               // domain warp
-              var wx = px + 0.9 * Math.sin(py * 1.3 + t * 0.21) + 0.5 * Math.sin(px * 0.7 - t * 0.17);
-              var wy = py + 0.7 * Math.sin(px * 1.1 - t * 0.19) + 0.4 * Math.sin(py * 0.9 + t * 0.13);
-              var n = Math.sin(wx * 1.0 + t * 0.25) + Math.sin(wy * 1.2 - t * 0.2)
-                    + Math.sin((wx + wy) * 0.8 + t * 0.11) + Math.sin((wx - wy) * 1.1 - t * 0.23);
+              var wx = px + 0.9 * Math.sin(py * 1.3 + t * 0.07) + 0.5 * Math.sin(px * 0.7 - t * 0.057);
+              var wy = py + 0.7 * Math.sin(px * 1.1 - t * 0.063) + 0.4 * Math.sin(py * 0.9 + t * 0.043);
+              var n = Math.sin(wx * 1.0 + t * 0.083) + Math.sin(wy * 1.2 - t * 0.067)
+                    + Math.sin((wx + wy) * 0.8 + t * 0.037) + Math.sin((wx - wy) * 1.1 - t * 0.077);
               n = n / 4;
               var ridge = 1 - Math.abs(n);
               ridge = Math.pow(ridge, 3);
-              var val = ridge * fade * 0.7;
+              var val = ridge * fade * 0.32;
               d[k] = 210;
               d[k + 1] = 240;
               d[k + 2] = 255;
@@ -622,12 +622,12 @@
         function drawSurfaceGlow() {
           lc.save();
           lc.globalCompositeOperation = "lighter";
-          var g = lc.createLinearGradient(0, 0, 0, LH * 0.16);
-          g.addColorStop(0, "rgba(60, 180, 235, 0.26)");
-          g.addColorStop(0.5, "rgba(2, 151, 222, 0.10)");
+          var g = lc.createLinearGradient(0, 0, 0, LH * 0.10);
+          g.addColorStop(0, "rgba(60, 180, 235, 0.13)");
+          g.addColorStop(0.5, "rgba(2, 151, 222, 0.05)");
           g.addColorStop(1, "rgba(2, 151, 222, 0)");
           lc.fillStyle = g;
-          lc.fillRect(0, 0, LW, LH * 0.16);
+          lc.fillRect(0, 0, LW, LH * 0.10);
           lc.restore();
         }
 
