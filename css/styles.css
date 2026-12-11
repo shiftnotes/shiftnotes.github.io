@@ -3095,3 +3095,21 @@ main .faq-list { max-width: 46rem; margin-left: auto; margin-right: auto; }
 .plan-price-row .plan-discount-note {
   margin: 0.35rem 0 0;
 }
+
+/* note-format box: all text left-aligned from the box's left edge */
+main .note-format,
+main .note-format h3,
+main .note-format > p,
+main .note-format ul,
+main .note-format li,
+main .note-format .fine-print {
+  text-align: left;
+}
+main .note-format > p,
+main .note-format .fine-print {
+  width: auto;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+main .note-format ul { margin-left: 0; margin-right: 0; padding-left: 1.2rem; }
