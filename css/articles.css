@@ -431,3 +431,55 @@ a.btn-ink:focus-visible,
   margin-right: auto;
   text-align: left;
 }
+
+/* v18：報名教學改寫，步驟清單與提醒框 */
+.article-prose ol.guide-steps { list-style: decimal; padding-left: 1.6rem; }
+.article-prose ol.guide-steps > li::marker { color: #9BE7FF; font-weight: 700; }
+.article-prose ul.guide-check { list-style: none; padding-left: 0; }
+.article-prose ul.guide-check > li { position: relative; padding-left: 1.7rem; }
+.article-prose ul.guide-check > li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #9BE7FF;
+  font-weight: 700;
+}
+.article-prose ol.guide-road { list-style: none; padding-left: 0; margin-top: 1.2rem; }
+.article-prose ol.guide-road > li {
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(10, 28, 52, 0.42);
+  box-shadow: inset 0 1px 0 rgba(220, 240, 255, 0.14);
+}
+.article-prose ol.guide-road > li + li { margin-top: 0.6rem; }
+.article-prose ol.guide-road a { color: #fff; text-decoration: none; display: block; }
+.article-prose ol.guide-road a:hover strong { text-decoration: underline; }
+.article-prose ol.guide-road span { display: block; margin-top: 0.2rem; color: var(--ink-soft); font-size: 0.95rem; }
+.article-prose .step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.2rem;
+}
+.article-prose .step-meta span {
+  display: inline-block;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid rgba(155, 231, 255, 0.55);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  color: #fff;
+}
+.article-prose h3 {
+  margin: 2rem 0 0.6rem;
+  font-size: 1.15rem;
+  color: #fff;
+  text-align: left;
+}
+.article-prose .note-box p { margin-top: 0.6rem; }
+.article-prose .note-box ol,
+.article-prose .note-box ul { margin-top: 0.6rem; }
+.article-prose .note-box.warn-box {
+  border-left: 3px solid #FC734D;
+}
+.article-prose .note-box.warn-box .box-title { color: #FFB59E; }
